@@ -184,6 +184,15 @@ const listUsers = async (req, res) => {
                 break;
         }
 
+        // ?sort= picks the order; anything else falls back to newest members
+        const SORT_ORDERS = {
+            lastLogin: "users.last_login_at DESC NULLS LAST, users.created_at DESC",
+            lastEntry: "MAX(tracking_entries.entry_date) DESC NULLS LAST, users.created_at DESC",
+            joined: "users.created_at DESC"
+        };
+
+        const orderBy = SORT_ORDERS[req.query.sort] || SORT_ORDERS.joined;
+
         const whereClause = conditions.length > 0
             ? `WHERE ${conditions.join(" AND ")}`
             : "";
@@ -214,7 +223,7 @@ const listUsers = async (req, res) => {
                 ON tracking_entries.user_id = users.id
             ${whereClause}
             GROUP BY users.id
-            ORDER BY users.created_at DESC
+            ORDER BY ${orderBy}
             LIMIT $${params.length + 1}
             OFFSET $${params.length + 2}
             `,
