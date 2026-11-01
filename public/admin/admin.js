@@ -17,6 +17,7 @@
         limit: 20,
         search: "",
         status: "",
+        sort: "lastLogin",
         totalPages: 1,
         selectedUserId: null
     };
@@ -316,7 +317,8 @@
     const loadUsers = async () => {
         const params = new URLSearchParams({
             page: state.page,
-            limit: state.limit
+            limit: state.limit,
+            sort: state.sort
         });
 
         if (state.search) {
@@ -334,13 +336,14 @@
 
         const rows = users.length === 0
             ? [el("tr", { className: "empty-row" },
-                el("td", { colSpan: 6 }, "No users match these filters."))]
+                el("td", { colSpan: 7 }, "No users match these filters."))]
             : users.map((user) => {
                 const row = el("tr", { tabIndex: 0 },
                     el("td", {}, displayName(user)),
                     el("td", {}, user.email),
                     el("td", {}, ...statusBadges(user)),
                     el("td", { className: "num" }, formatNumber(user.entryCount)),
+                    el("td", {}, formatDateTime(user.lastLoginAt)),
                     el("td", {}, formatDate(user.lastEntryDate)),
                     el("td", {}, formatDate(user.createdAt))
                 );
@@ -379,6 +382,12 @@
 
     $("user-status").addEventListener("change", () => {
         state.status = $("user-status").value;
+        state.page = 1;
+        loadUsers().catch(handleError);
+    });
+
+    $("user-sort").addEventListener("change", () => {
+        state.sort = $("user-sort").value;
         state.page = 1;
         loadUsers().catch(handleError);
     });

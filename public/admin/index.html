@@ -103,6 +103,11 @@
                             <option value="unverified">Unverified</option>
                             <option value="admin">Admins</option>
                         </select>
+                        <select id="user-sort" aria-label="Sort users">
+                            <option value="lastLogin">Recently signed in</option>
+                            <option value="lastEntry">Recently tracked</option>
+                            <option value="joined">Newest members</option>
+                        </select>
                     </form>
                 </div>
 
@@ -114,6 +119,7 @@
                                 <th>Email</th>
                                 <th>Status</th>
                                 <th class="num">Entries</th>
+                                <th>Last sign-in</th>
                                 <th>Last entry</th>
                                 <th>Joined</th>
                             </tr>
