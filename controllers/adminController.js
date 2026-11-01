@@ -191,7 +191,10 @@ const listUsers = async (req, res) => {
             joined: "users.created_at DESC"
         };
 
-        const orderBy = SORT_ORDERS[req.query.sort] || SORT_ORDERS.joined;
+        // hasOwn so ?sort=constructor etc. can't pick up an Object.prototype member
+        const orderBy = Object.hasOwn(SORT_ORDERS, req.query.sort)
+            ? SORT_ORDERS[req.query.sort]
+            : SORT_ORDERS.joined;
 
         const whereClause = conditions.length > 0
             ? `WHERE ${conditions.join(" AND ")}`
