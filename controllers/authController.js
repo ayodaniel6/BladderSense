@@ -17,7 +17,8 @@ const {
 } = require("../utils/adminEmails");
 
 const {
-    SESSION_COOKIE_NAME,
+    getSessionId,
+    isMobileClient,
     setSessionCookie,
     clearSessionCookie
 } = require("../utils/sessionCookie");
@@ -587,7 +588,14 @@ const verifyLogin = async (req, res) => {
                 preferredName: user.preferred_name,
                 email: user.email,
                 isAdmin: user.is_admin
-            }
+            },
+
+            // Native app only: it stores this in secure storage and sends
+            // it back as "Authorization: Bearer <sessionToken>".
+            ...(isMobileClient(req) && {
+                sessionToken: sessionId,
+                sessionExpiresAt: sessionExpiresAt.toISOString()
+            })
         });
 
     } catch (error) {
@@ -622,8 +630,7 @@ const verifyLogin = async (req, res) => {
 
 const logout = async (req, res) => {
     try {
-        const sessionId =
-            req.cookies[SESSION_COOKIE_NAME];
+        const sessionId = getSessionId(req);
 
         if (sessionId) {
             await pool.query(
