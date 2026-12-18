@@ -1,15 +1,15 @@
 const pool = require("../database/db");
 
 const {
-    SESSION_COOKIE_NAME,
+    getSessionId,
     clearSessionCookie
 } = require("../utils/sessionCookie");
 
 const requireAuth = async (req, res, next) => {
     try {
-        const sessionId = req.cookies[SESSION_COOKIE_NAME];
+        const sessionId = getSessionId(req);
 
-        // No session cookie
+        // No session cookie or bearer token
         if (!sessionId) {
             return res.status(401).json({
                 error: "Authentication required"
