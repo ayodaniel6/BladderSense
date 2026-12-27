@@ -17,6 +17,11 @@ const {
 } = require("../utils/adminEmails");
 
 const {
+    getReviewAccount,
+    isReviewAccount
+} = require("../utils/reviewAccount");
+
+const {
     getSessionId,
     isMobileClient,
     setSessionCookie,
@@ -366,8 +371,14 @@ const requestLogin = async (req, res) => {
 
         const tokenId = crypto.randomUUID();
 
+        // The app store review account signs in with its fixed code
+        // (see utils/reviewAccount.js); everyone else gets a random one.
+        const reviewAccount = isReviewAccount(normalizedEmail);
+
         // Generate login token
-        const token = generateToken();
+        const token = reviewAccount
+            ? getReviewAccount().code
+            : generateToken();
 
         // Store only its hash
         const tokenHash = hashToken(token);
@@ -396,12 +407,15 @@ const requestLogin = async (req, res) => {
             ]
         );
 
-        // Send plaintext token to the user
-        await sendLoginEmail(
-            normalizedEmail,
-            token,
-            user.preferred_name || user.first_name
-        );
+        // Send plaintext token to the user. The review account's code is
+        // given to the reviewers directly, so nothing is emailed.
+        if (!reviewAccount) {
+            await sendLoginEmail(
+                normalizedEmail,
+                token,
+                user.preferred_name || user.first_name
+            );
+        }
 
         res.json({
             message: "Login token generated",
