@@ -23,6 +23,8 @@ const pool = require("./../database/db");
 
 const { sendReminderEmail } = require("../services/emailService");
 
+const { isReviewAccount } = require("../utils/reviewAccount");
+
 
 const findUsersDueForReminder = async () => {
     const result = await pool.query(
@@ -103,6 +105,11 @@ const runReminders = async () => {
     let failed = 0;
 
     for (const user of users) {
+        // The app store review account never receives email.
+        if (isReviewAccount(user.email)) {
+            continue;
+        }
+
         const name = user.preferred_name || user.first_name;
 
         try {

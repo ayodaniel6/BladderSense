@@ -15,6 +15,7 @@ const guideProgressRoutes = require("./routes/guideProgressRoutes");
 
 const { startScheduler } = require("./scheduler");
 const { syncAdminEmails } = require("./utils/adminEmails");
+const { ensureReviewAccount } = require("./utils/reviewAccount");
 
 const app = express();
 
@@ -86,4 +87,7 @@ app.listen(PORT, () => {
 
     // Promote any accounts listed in ADMIN_EMAILS.
     syncAdminEmails();
+
+    // Create the app store review account, if configured.
+    ensureReviewAccount();
 });// rebuild

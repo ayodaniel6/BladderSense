@@ -27,6 +27,8 @@ const { sendReportEmail } = require("../services/emailService");
 
 const { buildTrackingSummary } = require("../utils/trackingSummary");
 
+const { isReviewAccount } = require("../utils/reviewAccount");
+
 
 const PERIODS = {
     weekly: 7,
@@ -116,6 +118,11 @@ const runReports = async (period) => {
     let failed = 0;
 
     for (const user of users) {
+        // The app store review account never receives email.
+        if (isReviewAccount(user.email)) {
+            continue;
+        }
+
         const name = user.preferredName || user.firstName;
 
         const summary = buildTrackingSummary(
